@@ -65,8 +65,8 @@ def _run_all():
             # Build a model, save to a *relative* path, plot it, use non-ASCII text.
             code = """
 nodes = _hierarchy_flatten({"id": "site-1", "type": "bot:Site", "name": "Campus",
-  "children": [{"id": "b-1", "type": "bot:Building", "name": "Edificio è",
-    "children": [{"id": "st-1", "type": "bot:Storey", "name": "Piano 1",
+  "children": [{"id": "b-1", "type": "bot:Building", "name": "Café building",
+    "children": [{"id": "st-1", "type": "bot:Storey", "name": "Floor 1",
       "children": [{"id": f"sp-{j}", "type": "bot:Space", "name": f"Room {j}"} for j in range(3)]}]}]})
 doc = Serialization.JSONLODByObjects(objects=nodes, savePath="model.jsonld")
 G = _cached_graph(doc)

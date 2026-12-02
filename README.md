@@ -13,8 +13,6 @@ RDF/Turtle, SQLite databases and graph images.
 It is a [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server: a
 plug-in that adds new abilities to Claude Desktop, Claude Code and other MCP apps.
 
-> 🇮🇹 **Italiano** — istruzioni di installazione rapida [in fondo alla pagina](#-installazione-rapida-italiano).
-
 ---
 
 ## Install (a few minutes, no programming needed)
@@ -237,32 +235,3 @@ shows a *"Cite this repository"* button).
 
 Copyright © 2025–2026 Angelo Massafra. Released under the
 [GNU General Public License v3.0 or later](LICENSE).
-
----
-
-## 🇮🇹 Installazione rapida (italiano)
-
-**Serve solo:** [Claude Desktop](https://claude.ai/download) e una connessione internet.
-Non serve installare Python.
-
-**Il modo più semplice:** se usi **Claude Code** (nel terminale, nell'IDE o nella scheda *Code* di Claude
-Desktop) scrivi *"Installa il server MCP BTWIN da https://github.com/angelomassafra/btwin_mcp"*:
-Claude esegue l'installer per te. Approva i comandi che propone e poi riavvia Claude.
-Altrimenti usa l'installer con doppio clic:
-
-**Windows**
-1. In alto in questa pagina clicca **`<> Code` → Download ZIP** ed estrai lo ZIP (tasto destro → *Estrai tutto…*).
-2. Apri la cartella **`install`** e fai **doppio clic su `install-windows.bat`**
-   (se compare *"PC protetto da Windows"*: **Ulteriori informazioni → Esegui comunque**).
-3. Attendi il messaggio **"Done! BTWIN is installed."** (la prima volta 1–3 minuti).
-4. **Chiudi completamente Claude Desktop** (tasto destro sull'icona vicino all'orologio → *Esci*) e riaprilo.
-
-**macOS**
-1. **`<> Code` → Download ZIP**, poi doppio clic sullo ZIP per estrarlo.
-2. Nella cartella **`install`** fai **doppio clic su `install-macos.command`**
-   (se viene bloccato: tasto destro → **Apri** → **Apri**).
-3. Attendi **"Done!"**, chiudi Claude con **Cmd+Q** e riaprilo.
-
-**Prova:** in Claude scrivi *"Usa BTWIN per creare un edificio di 2 piani con 3 stanze per
-piano, salvalo come `test.json` e disegna il grafo in `test.png`"*.
-I file vengono salvati in **Documenti → BTWIN**. Per aggiornare, riesegui l'installer.
