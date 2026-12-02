@@ -5,7 +5,8 @@
 
 BTWIN (Building Twin Interface) is a [Model Context Protocol](https://modelcontextprotocol.io)
 (MCP) server that exposes a Python API for building digital twins to large language
-model (LLM) clients such as Claude Desktop and Claude Code. Through it, an LLM can
+model (LLM) applications such as Claude, ChatGPT, OpenAI Codex, GitHub Copilot or
+local models. Through it, an LLM can
 create, query and analyse semantic building models based on the BOT, Brick, IFC-OWL,
 SOSA and EKO ontologies, link them to time-series observations and utility bills,
 compute energy KPIs, and serialise the results as JSON-LD, RDF/Turtle, SQLite databases
@@ -19,19 +20,35 @@ against it (see [Architecture](#architecture)).
 
 ## Installation
 
-Requirements: [Claude Desktop](https://claude.ai/download) (or another MCP client) and an
-internet connection. Python does not need to be installed beforehand: the installer
-provides it through uv.
+BTWIN is a local MCP server (stdio transport). It can be used with any MCP client
+that supports local servers, independently of the underlying LLM. Supported clients
+include:
 
-### Installation through Claude Code
+| Client | LLM provider | Registered automatically by the installer |
+|---|---|---|
+| [Claude Desktop](https://claude.ai/download) | Anthropic | yes |
+| [Claude Code](https://claude.com/claude-code) | Anthropic | yes |
+| [ChatGPT desktop app](https://openai.com/chatgpt/download/) | OpenAI | yes (shared Codex configuration) |
+| [OpenAI Codex](https://developers.openai.com/codex) (CLI, IDE extension) | OpenAI | yes |
+| VS Code (GitHub Copilot), Cursor, Gemini CLI, LM Studio, Cline, … | various, including local models | no, see [Manual configuration](#manual-configuration) |
 
-In Claude Code (terminal, IDE or the *Code* tab of Claude Desktop), enter:
+The ChatGPT web and mobile apps only accept remote MCP servers reachable over HTTPS
+and therefore cannot start BTWIN directly; use the ChatGPT desktop app instead.
+
+Requirements: one of the clients above and an internet connection. Python does not need
+to be installed beforehand: the installer provides it through
+[uv](https://docs.astral.sh/uv/).
+
+### Installation through an AI coding agent
+
+In an agent that can run commands on your computer (e.g. Claude Code, OpenAI Codex,
+GitHub Copilot agent mode, Gemini CLI), enter:
 
 > *Install the BTWIN MCP server from https://github.com/angelomassafra/btwin_mcp*
 
-Claude follows [`llms-install.md`](llms-install.md), runs the installer and registers
-BTWIN in Claude Desktop and Claude Code. After approving the proposed commands, restart
-Claude. Without Claude Code, use the installers below.
+The agent follows [`llms-install.md`](llms-install.md), runs the installer and registers
+BTWIN in the clients found on the computer. After approving the proposed commands,
+restart the client.
 
 ### Windows installer
 
@@ -40,7 +57,8 @@ Claude. Without Claude Code, use the installers below.
 3. Open the extracted folder, go into **`install`**, and **double-click `install-windows.bat`**.
    - If Windows shows *"Windows protected your PC"*, click **More info → Run anyway**.
 4. Wait until you see **"Done! BTWIN is installed."** (the first time takes 1–3 minutes).
-5. **Fully quit Claude Desktop** (right-click its icon near the clock → *Quit*) and open it again.
+   The installer lists the clients in which BTWIN was registered.
+5. **Fully quit** those clients (right-click their icon near the clock → *Quit*) and open them again.
 
 <details>
 <summary>Alternative: one command in PowerShell</summary>
@@ -55,7 +73,7 @@ irm https://raw.githubusercontent.com/angelomassafra/btwin_mcp/main/install/inst
 1. Click **`<> Code`** → **Download ZIP**, then double-click the ZIP to extract it.
 2. Open the folder **`install`** and **double-click `install-macos.command`**.
    - If macOS says it *"cannot be opened"*: right-click the file → **Open** → **Open**.
-3. Wait for **"Done! BTWIN is installed."**, then quit Claude Desktop (**Cmd+Q**) and reopen it.
+3. Wait for **"Done! BTWIN is installed."**, then quit the listed clients (**Cmd+Q**) and reopen them.
 
 <details>
 <summary>Alternative: one command in Terminal (macOS and Linux)</summary>
@@ -67,13 +85,15 @@ curl -LsSf https://raw.githubusercontent.com/angelomassafra/btwin_mcp/main/insta
 
 ### Verification
 
-In Claude Desktop, click the **"+" / tools** button under the message box: you should
-see **btwin** with 2 tools (`btwin_exec`, `btwin_help`). Then try:
+The client should list a server named **btwin** with two tools (`btwin_exec`,
+`btwin_help`): in Claude Desktop under the **"+" / tools** button, in Claude Code and
+Codex with the `/mcp` command, in the ChatGPT desktop app under *Settings → MCP servers*.
+Then ask:
 
 > *Use BTWIN to check that everything works: build a small building with 2 floors and
 > 3 rooms per floor, save it as `test.json` and draw its graph as `test.png`.*
 
-Files created by BTWIN are saved in your **Documents → BTWIN** folder.
+Files created by BTWIN are saved in the **Documents → BTWIN** folder.
 
 ---
 
@@ -84,13 +104,17 @@ The installer scripts are in [`install/`](install). They:
 1. install [uv](https://docs.astral.sh/uv/) (Astral), which provides a suitable Python
    version and the dependencies in an isolated environment;
 2. download BTWIN and its dependencies (pandas, networkx, rdflib, matplotlib, plotly, openpyxl);
-3. add a `btwin` entry to Claude Desktop's configuration file
-   (`claude_desktop_config.json`). Existing settings are preserved and a backup copy
-   `claude_desktop_config.json.bak` is saved next to it;
-4. register BTWIN in [Claude Code](https://claude.com/claude-code), if installed.
+3. register a `btwin` server in each client found on the computer:
+   - Claude Desktop: `claude_desktop_config.json`;
+   - Claude Code: `claude mcp add --scope user`;
+   - ChatGPT desktop and OpenAI Codex: `~/.codex/config.toml` (or `$CODEX_HOME/config.toml`).
 
-**Update:** run the installer again. **Uninstall:** in Claude Desktop open
-*Settings → Developer → Edit Config* and delete the `"btwin"` block.
+   Existing settings are preserved and each modified file is first copied to a `.bak` backup.
+
+**Update:** run the installer again. **Uninstall:** remove the `btwin` entry from the
+client configuration (Claude Desktop: *Settings → Developer → Edit Config*; Claude Code:
+`claude mcp remove btwin`; ChatGPT desktop / Codex: delete the `[mcp_servers.btwin]`
+table from `~/.codex/config.toml`).
 
 ---
 
@@ -119,35 +143,57 @@ pattern and exposes two tools:
 
 | Tool | What it does |
 |------|--------------|
-| `btwin_help` | Searches the BTWIN API by keyword (*space*, *equipment*, *kpi*, *graph*…) so Claude only loads what it needs. |
-| `btwin_exec` | Runs a short Python script in which all BTWIN classes are pre-loaded. Intermediate objects stay inside the server; only the final `result` goes back to Claude. |
+| `btwin_help` | Searches the BTWIN API by keyword (*space*, *equipment*, *kpi*, *graph*…) so the model only loads what it needs. |
+| `btwin_exec` | Runs a short Python script in which all BTWIN classes are pre-loaded. Intermediate objects stay inside the server; only the final `result` goes back to the model. |
 
 This reduces the tool definitions from about 7,800 to about 480 tokens (−94%) and allows
 multi-step modelling operations to be executed in a single call. The full API (90 functions + helpers) is documented in
 [`docs/API.md`](docs/API.md).
 
-> **Security note.** `btwin_exec` runs Python code written by Claude on your computer,
-> with your user's permissions (like any local MCP server). Claude Desktop asks for your
-> approval before each tool call: read the script if in doubt, and only work with files
+> **Security note.** `btwin_exec` runs Python code written by the LLM on your computer,
+> with your user's permissions (like any local MCP server). Configure the client to ask
+> for approval before each tool call (the default in Claude Desktop, ChatGPT and Codex): read the script if in doubt, and only work with files
 > you trust.
 
 ---
 
-## Other ways to install
+## Manual configuration
+
+All clients start the server with the same command, which requires only
+[uv](https://docs.astral.sh/uv/getting-started/installation/):
+
+```
+uvx --from https://github.com/angelomassafra/btwin_mcp/archive/refs/heads/main.zip btwin-mcp
+```
+
+If a client cannot find `uvx`, use its full path (Windows:
+`C:\Users\<you>\.local\bin\uvx.exe`, macOS/Linux: `~/.local/bin/uvx`).
 
 <details>
-<summary>Claude Code (one command)</summary>
+<summary>Claude Code / OpenAI Codex (one command)</summary>
 
 ```bash
 claude mcp add --scope user btwin -- uvx --from https://github.com/angelomassafra/btwin_mcp/archive/refs/heads/main.zip btwin-mcp
+codex mcp add btwin -- uvx --from https://github.com/angelomassafra/btwin_mcp/archive/refs/heads/main.zip btwin-mcp
 ```
 </details>
 
 <details>
-<summary>Manual configuration (any MCP client)</summary>
+<summary>ChatGPT desktop app and OpenAI Codex (<code>~/.codex/config.toml</code>)</summary>
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then add this to
-your client's configuration (for Claude Desktop: *Settings → Developer → Edit Config*):
+```toml
+[mcp_servers.btwin]
+command = "uvx"
+args = ["--from", "https://github.com/angelomassafra/btwin_mcp/archive/refs/heads/main.zip", "btwin-mcp"]
+startup_timeout_sec = 120
+```
+</details>
+
+<details>
+<summary>Claude Desktop, Cursor, Gemini CLI, LM Studio, Cline and other JSON-configured clients</summary>
+
+Add to the client's MCP configuration file (Claude Desktop: `claude_desktop_config.json`;
+Cursor: `~/.cursor/mcp.json`; Gemini CLI: `~/.gemini/settings.json`; LM Studio: `mcp.json`):
 
 ```json
 {
@@ -160,8 +206,7 @@ your client's configuration (for Claude Desktop: *Settings → Developer → Edi
 }
 ```
 
-If Claude cannot find `uvx`, replace `"uvx"` with its full path
-(Windows: `C:\\Users\\<you>\\.local\\bin\\uvx.exe`, macOS: `/Users/<you>/.local/bin/uvx`).
+VS Code uses the same entry under a `"servers"` key in `.vscode/mcp.json`.
 </details>
 
 <details>
@@ -173,8 +218,11 @@ btwin-mcp            # starts the server on stdio
 ```
 
 or download [`btwin_mcp.py`](btwin_mcp.py), `pip install pandas openpyxl networkx rdflib matplotlib plotly`
-and point your client to `python /absolute/path/to/btwin_mcp.py`.
+and configure the client to run `python /absolute/path/to/btwin_mcp.py`.
 </details>
+
+BTWIN requires an LLM with tool-calling support that can write short Python scripts.
+Small local models may need more attempts to produce correct scripts.
 
 ### Settings
 
@@ -190,17 +238,17 @@ Add it to the `"env"` block of the server entry, e.g. `"env": {"BTWIN_WORKDIR": 
 
 | Problem | Solution |
 |---|---|
-| BTWIN does not appear in Claude Desktop | Make sure you **fully quit** Claude (tray icon / Cmd+Q), not just closed the window. Then check *Settings → Developer*: the `btwin` entry shows its status and a link to the logs. |
+| BTWIN does not appear in the client | Make sure you **fully quit** the application (tray icon / Cmd+Q), not just closed the window, and that it was installed and opened at least once before running the installer. In Claude Desktop, *Settings → Developer* shows the server status and a link to the logs. |
 | "Server disconnected" right after starting | Run the installer again: it downloads everything in advance. Check your internet connection / proxy. |
-| Installer says the config is not valid JSON | Your existing `claude_desktop_config.json` has a typo. Fix it (or delete it if you don't use other MCP servers) and run the installer again. |
+| Installer says the config is not valid JSON | The existing `claude_desktop_config.json` has a syntax error. Fix it (or delete it if you don't use other MCP servers) and run the installer again. |
 | Windows blocks `install-windows.bat` | Click **More info → Run anyway**, or use the PowerShell one-liner above. |
 | macOS blocks `install-macos.command` | Right-click → **Open**, or use the Terminal one-liner above. |
-| Claude can't find my file | Put it in *Documents/BTWIN*, or give Claude the full path. |
-| `btwin_exec` returns `ok: false` | The `error` field contains the Python traceback; Claude normally fixes the script by itself. |
-| Script times out | Ask Claude to use a larger `timeout` (default 30 s). |
+| The model cannot find a file | Put it in *Documents/BTWIN*, or give the full path. |
+| `btwin_exec` returns `ok: false` | The `error` field contains the Python traceback; the model normally corrects the script by itself. |
+| Script times out | Ask the model to use a larger `timeout` (default 30 s). |
 
 Still stuck? [Open an issue](https://github.com/angelomassafra/btwin_mcp/issues) and attach the log
-from *Settings → Developer → btwin → Open Logs Folder*.
+of the MCP client (Claude Desktop: *Settings → Developer → btwin → Open Logs Folder*).
 
 ---
 
@@ -224,7 +272,7 @@ dependency (plain JSON-RPC over stdio, protocol `2024-11-05`).
 | 3.0.0 | 82 | Document, Equipment, KPISet/KPI, Graph, Plot — single file |
 | 4.0.0 | 109 | Hierarchy, graph query, JSON-LD ops, batch, CSV, analytics, adjacency |
 | 5.0.0 | 2 | Code-execution pattern — `btwin_exec` + `btwin_help`, 94% fewer tokens upfront |
-| 5.1.0 | 2 | Packaged for `uvx`/pip, installers, default working folder, UTF-8 on Windows, protocol stream protected from stray output, `ping`, matplotlib ≥ 3.9 fix, synthetic examples |
+| 5.1.0 | 2 | Packaged for `uvx`/pip, installers for Claude and ChatGPT/Codex, default working folder, UTF-8 on Windows, protocol stream protected from stray output, `ping`, matplotlib ≥ 3.9 fix, synthetic examples |
 
 ---
 

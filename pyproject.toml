@@ -11,7 +11,7 @@ requires-python = ">=3.10"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 authors = [{ name = "Angelo Massafra" }]
-keywords = ["mcp", "model-context-protocol", "claude", "digital-twin", "bim", "brick", "bot", "ifc", "json-ld"]
+keywords = ["mcp", "model-context-protocol", "llm", "claude", "chatgpt", "digital-twin", "bim", "brick", "bot", "ifc", "json-ld"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Operating System :: OS Independent",

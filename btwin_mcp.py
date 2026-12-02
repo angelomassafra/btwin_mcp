@@ -24,7 +24,7 @@ from typing import Any, Dict, Iterable, List, Optional, Set, Tuple, Union
 
 __version__ = "5.1.0"
 
-# Never open GUI windows: the server runs headless inside Claude.
+# Never open GUI windows: the server runs headless inside the MCP client.
 os.environ.setdefault("MPLBACKEND", "Agg")
 
 
@@ -3091,7 +3091,7 @@ def _documents_dir():
 
 def _setup_io_and_workdir():
     """UTF-8 stdio on every OS (Windows defaults to cp1252) and a writable,
-    predictable working folder (Claude Desktop may start the server in
+    predictable working folder (MCP clients may start the server in
     C:\\Windows\\System32 or /, where nothing can be saved)."""
     global _PROTOCOL_OUT
     for stream in (sys.stdin, sys.stdout, sys.stderr):

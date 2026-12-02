@@ -1,5 +1,5 @@
 """End-to-end smoke test: starts the BTWIN MCP server as a subprocess and
-talks to it over stdio exactly like Claude Desktop does.
+talks to it over stdio exactly like an MCP client does.
 
 Run with:  python -m pytest tests   (or simply: python tests/test_server.py)
 """

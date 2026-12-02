@@ -5,7 +5,7 @@
 > [`generate_examples.py`](generate_examples.py)) and do not refer to any real
 > building, company or person.
 
-To use them with Claude, copy the two folders into your **Documents/BTWIN** folder
+To use them with an MCP client, copy the two folders into your **Documents/BTWIN** folder
 (BTWIN's working folder), then try the prompts below.
 
 ## 1. `office_building/` — office with HVAC, sensors, bills and KPIs

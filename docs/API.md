@@ -1,7 +1,7 @@
 # BTWIN API reference
 
 Everything below is available inside `btwin_exec` without any import.
-You normally do not need to read this: Claude discovers the API by itself with `btwin_help`.
+You normally do not need to read this: the LLM discovers the API by itself with `btwin_help`.
 
 ---
 
