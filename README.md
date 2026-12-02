@@ -17,10 +17,20 @@ plug-in that adds new abilities to Claude Desktop, Claude Code and other MCP app
 
 ---
 
-## Install (5 minutes, no programming needed)
+## Install (a few minutes, no programming needed)
 
 **You need:** [Claude Desktop](https://claude.ai/download) installed and an internet
 connection. You **do not** need to install Python: the installer takes care of everything.
+
+### Easiest: ask Claude to install it
+
+If you use **Claude Code** (in the terminal, your IDE or the *Code* tab of Claude Desktop), just type:
+
+> *Install the BTWIN MCP server from https://github.com/angelomassafra/btwin_mcp*
+
+Claude follows [`llms-install.md`](llms-install.md), runs the official installer for you
+and registers BTWIN in both Claude Desktop and Claude Code. Approve the commands it asks
+to run, then restart Claude. No Claude Code? Use the double-click installer below.
 
 ### Windows
 
@@ -234,6 +244,11 @@ Copyright © 2025–2026 Angelo Massafra. Released under the
 
 **Serve solo:** [Claude Desktop](https://claude.ai/download) e una connessione internet.
 Non serve installare Python.
+
+**Il modo più semplice:** se usi **Claude Code** (nel terminale, nell'IDE o nella scheda *Code* di Claude
+Desktop) scrivi *"Installa il server MCP BTWIN da https://github.com/angelomassafra/btwin_mcp"*:
+Claude esegue l'installer per te. Approva i comandi che propone e poi riavvia Claude.
+Altrimenti usa l'installer con doppio clic:
 
 **Windows**
 1. In alto in questa pagina clicca **`<> Code` → Download ZIP** ed estrai lo ZIP (tasto destro → *Estrai tutto…*).
