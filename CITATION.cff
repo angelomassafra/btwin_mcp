@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use BTWIN in your research, please cite it as below."
+title: "BTWIN: Building Twin Interface - MCP server for building digital twins"
+type: software
+authors:
+  - family-names: Massafra
+    given-names: Angelo
+version: 5.1.0
+date-released: 2026-12-01
+license: GPL-3.0-or-later
+repository-code: "https://github.com/angelomassafra/btwin_mcp"
+keywords:
+  - building digital twin
+  - Model Context Protocol
+  - large language model
+  - BOT ontology
+  - Brick schema
+  - IFC
+  - energy KPI

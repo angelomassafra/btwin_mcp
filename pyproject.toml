@@ -1,0 +1,49 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "btwin-mcp"
+dynamic = ["version"]
+description = "BTWIN - MCP server for building digital twins (BOT, Brick, IFC-OWL, SOSA, EKO) with a token-efficient code-execution interface."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [{ name = "Angelo Massafra" }]
+keywords = ["mcp", "model-context-protocol", "claude", "digital-twin", "bim", "brick", "bot", "ifc", "json-ld"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering",
+]
+dependencies = [
+    "pandas>=1.5",
+    "openpyxl>=3.0",
+    "networkx>=3.0",
+    "rdflib>=6.0",
+    "matplotlib>=3.6",
+    "plotly>=5.0",
+]
+
+[project.optional-dependencies]
+# Static image export of Plotly figures (PNG/SVG). Needs a Chrome/Chromium install.
+images = ["kaleido>=0.2"]
+dev = ["pytest>=7"]
+
+[project.scripts]
+btwin-mcp = "btwin_mcp:main"
+
+[project.urls]
+Homepage = "https://github.com/angelomassafra/btwin_mcp"
+Issues = "https://github.com/angelomassafra/btwin_mcp/issues"
+
+[tool.hatch.version]
+path = "btwin_mcp.py"
+
+[tool.hatch.build.targets.wheel]
+only-include = ["btwin_mcp.py"]
+
+[tool.hatch.build.targets.sdist]
+include = ["btwin_mcp.py", "README.md", "LICENSE", "tests/"]

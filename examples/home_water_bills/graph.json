@@ -1,0 +1,118 @@
+{
+    "@context": {
+        "brick": "https://brickschema.org/schema/Brick#",
+        "bot": "https://w3id.org/bot#"
+    },
+    "@graph": [
+        {
+            "@id": "site-home",
+            "@type": "bot:Site",
+            "relationships": {},
+            "name": "Demo Site"
+        },
+        {
+            "@id": "bldg-home",
+            "@type": "bot:Building",
+            "relationships": {
+                "bot:hasBuilding": [
+                    {
+                        "@id": "site-home",
+                        "@type": "bot:Site"
+                    }
+                ]
+            },
+            "name": "Demo Home"
+        },
+        {
+            "@id": "storey-0",
+            "@type": "bot:Storey",
+            "relationships": {
+                "bot:hasStorey": [
+                    {
+                        "@id": "bldg-home",
+                        "@type": "bot:Building"
+                    }
+                ]
+            },
+            "name": "Ground floor"
+        },
+        {
+            "@id": "space-living",
+            "@type": "bot:Space",
+            "relationships": {
+                "bot:hasSpace": [
+                    {
+                        "@id": "storey-0",
+                        "@type": "bot:Storey"
+                    }
+                ]
+            },
+            "name": "Living room"
+        },
+        {
+            "@id": "space-kitchen",
+            "@type": "bot:Space",
+            "relationships": {
+                "bot:hasSpace": [
+                    {
+                        "@id": "storey-0",
+                        "@type": "bot:Storey"
+                    }
+                ]
+            },
+            "name": "Kitchen"
+        },
+        {
+            "@id": "space-bath",
+            "@type": "bot:Space",
+            "relationships": {
+                "bot:hasSpace": [
+                    {
+                        "@id": "storey-0",
+                        "@type": "bot:Storey"
+                    }
+                ]
+            },
+            "name": "Bathroom"
+        },
+        {
+            "@id": "wm-0001",
+            "@type": "brick:Water_Meter",
+            "relationships": {
+                "brick:hasLocation": [
+                    {
+                        "@id": "space-kitchen",
+                        "@type": "bot:Space"
+                    }
+                ]
+            },
+            "name": "Water meter WM-0001"
+        },
+        {
+            "@id": "wm-0001-volume",
+            "@type": "brick:Water_Flow_Sensor",
+            "relationships": {
+                "brick:isPointOf": [
+                    {
+                        "@id": "wm-0001",
+                        "@type": "brick:Water_Meter"
+                    }
+                ]
+            },
+            "name": "Billed water volume"
+        },
+        {
+            "@id": "wm-0001-cost",
+            "@type": "brick:Point",
+            "relationships": {
+                "brick:isPointOf": [
+                    {
+                        "@id": "wm-0001",
+                        "@type": "brick:Water_Meter"
+                    }
+                ]
+            },
+            "name": "Billed cost"
+        }
+    ]
+}

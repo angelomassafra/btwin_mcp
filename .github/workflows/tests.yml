@@ -1,0 +1,21 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.10", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: End-to-end test over stdio
+        run: uv run --python ${{ matrix.python }} --with pytest pytest -v
+      - name: Package starts via uvx
+        run: uvx --python ${{ matrix.python }} --from . btwin-mcp --version
