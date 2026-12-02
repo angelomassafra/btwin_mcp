@@ -1,36 +1,39 @@
-# BTWIN MCP — talk to your building's digital twin
+# BTWIN MCP
 
 [![tests](https://github.com/angelomassafra/btwin_mcp/actions/workflows/tests.yml/badge.svg)](https://github.com/angelomassafra/btwin_mcp/actions/workflows/tests.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
-**BTWIN** (Building Twin Interface) lets you build, query and analyse **building
-digital twins in plain language** with Claude. Ask things like *"Create a 3-storey
-office with 4 rooms per floor"* or *"Load these energy bills and compute the
-energy use intensity"*. Claude does the modelling for you, using standard building
-ontologies (**BOT, Brick, IFC-OWL, SOSA, EKO**) and saving the results as JSON-LD,
-RDF/Turtle, SQLite databases and graph images.
+BTWIN (Building Twin Interface) is a [Model Context Protocol](https://modelcontextprotocol.io)
+(MCP) server that exposes a Python API for building digital twins to large language
+model (LLM) clients such as Claude Desktop and Claude Code. Through it, an LLM can
+create, query and analyse semantic building models based on the BOT, Brick, IFC-OWL,
+SOSA and EKO ontologies, link them to time-series observations and utility bills,
+compute energy KPIs, and serialise the results as JSON-LD, RDF/Turtle, SQLite databases
+and graph images.
 
-It is a [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server: a
-plug-in that adds new abilities to Claude Desktop, Claude Code and other MCP apps.
+The server follows the code-execution pattern for MCP: instead of one tool per API
+function, it exposes two tools, one to search the API and one to run Python scripts
+against it (see [Architecture](#architecture)).
 
 ---
 
-## Install (a few minutes, no programming needed)
+## Installation
 
-**You need:** [Claude Desktop](https://claude.ai/download) installed and an internet
-connection. You **do not** need to install Python: the installer takes care of everything.
+Requirements: [Claude Desktop](https://claude.ai/download) (or another MCP client) and an
+internet connection. Python does not need to be installed beforehand: the installer
+provides it through uv.
 
-### Easiest: ask Claude to install it
+### Installation through Claude Code
 
-If you use **Claude Code** (in the terminal, your IDE or the *Code* tab of Claude Desktop), just type:
+In Claude Code (terminal, IDE or the *Code* tab of Claude Desktop), enter:
 
 > *Install the BTWIN MCP server from https://github.com/angelomassafra/btwin_mcp*
 
-Claude follows [`llms-install.md`](llms-install.md), runs the official installer for you
-and registers BTWIN in both Claude Desktop and Claude Code. Approve the commands it asks
-to run, then restart Claude. No Claude Code? Use the double-click installer below.
+Claude follows [`llms-install.md`](llms-install.md), runs the installer and registers
+BTWIN in Claude Desktop and Claude Code. After approving the proposed commands, restart
+Claude. Without Claude Code, use the installers below.
 
-### Windows
+### Windows installer
 
 1. Click the green **`<> Code`** button at the top of this page → **Download ZIP**.
 2. Open the downloaded ZIP and **extract** it (right-click → *Extract All…*).
@@ -47,7 +50,7 @@ irm https://raw.githubusercontent.com/angelomassafra/btwin_mcp/main/install/inst
 ```
 </details>
 
-### macOS
+### macOS installer
 
 1. Click **`<> Code`** → **Download ZIP**, then double-click the ZIP to extract it.
 2. Open the folder **`install`** and **double-click `install-macos.command`**.
@@ -62,7 +65,7 @@ curl -LsSf https://raw.githubusercontent.com/angelomassafra/btwin_mcp/main/insta
 ```
 </details>
 
-### Check that it works
+### Verification
 
 In Claude Desktop, click the **"+" / tools** button under the message box: you should
 see **btwin** with 2 tools (`btwin_exec`, `btwin_help`). Then try:
@@ -76,16 +79,15 @@ Files created by BTWIN are saved in your **Documents → BTWIN** folder.
 
 ## What the installer does
 
-It is fully transparent, you can read it in [`install/`](install):
+The installer scripts are in [`install/`](install). They:
 
-1. installs [**uv**](https://docs.astral.sh/uv/) (a small, widely used tool by Astral that
-   downloads the right Python version and the required libraries in an isolated
-   place, without touching the rest of your computer);
-2. downloads BTWIN and its libraries (pandas, networkx, rdflib, matplotlib, plotly, openpyxl);
-3. adds a `btwin` entry to Claude Desktop's configuration file
-   (`claude_desktop_config.json`). Your other settings are kept, and a backup copy
+1. install [uv](https://docs.astral.sh/uv/) (Astral), which provides a suitable Python
+   version and the dependencies in an isolated environment;
+2. download BTWIN and its dependencies (pandas, networkx, rdflib, matplotlib, plotly, openpyxl);
+3. add a `btwin` entry to Claude Desktop's configuration file
+   (`claude_desktop_config.json`). Existing settings are preserved and a backup copy
    `claude_desktop_config.json.bak` is saved next to it;
-4. if [Claude Code](https://claude.com/claude-code) is installed, registers BTWIN there too.
+4. register BTWIN in [Claude Code](https://claude.com/claude-code), if installed.
 
 **Update:** run the installer again. **Uninstall:** in Claude Desktop open
 *Settings → Developer → Edit Config* and delete the `"btwin"` block.
@@ -100,31 +102,31 @@ It is fully transparent, you can read it in [`install/`](install):
 - *"Open `office_building/observations.db` and find temperature readings more than 3 sigma from the mean."*
 - *"Load `office_building/graph.json`, find the shortest path from space-001 to space-004 and list the rooms fed by ahu-1."*
 
-The [`examples/`](examples) folder contains two ready-to-use **synthetic** datasets
+The [`examples/`](examples) folder contains two synthetic datasets
 (an office building with HVAC, sensors and two years of bills, and a home with water
-bills) plus more prompts. Copy them into *Documents/BTWIN* to use them with Claude.
+bills) and further prompts. To use them, copy them into *Documents/BTWIN*.
 
 ---
 
-## How it works
+## Architecture
 
 ![BTWIN architecture](docs/architecture.png)
 
-Instead of exposing ~100 separate tools (which would fill Claude's context with
-thousands of tokens of definitions), BTWIN follows Anthropic's
-[*code execution with MCP*](https://www.anthropic.com/engineering/code-execution-with-mcp)
-pattern and exposes just **2 tools**:
+Exposing each of the ~100 API functions as a separate MCP tool would place several
+thousand tokens of tool definitions in the model's context. BTWIN instead follows the
+[code execution with MCP](https://www.anthropic.com/engineering/code-execution-with-mcp)
+pattern and exposes two tools:
 
 | Tool | What it does |
 |------|--------------|
 | `btwin_help` | Searches the BTWIN API by keyword (*space*, *equipment*, *kpi*, *graph*…) so Claude only loads what it needs. |
 | `btwin_exec` | Runs a short Python script in which all BTWIN classes are pre-loaded. Intermediate objects stay inside the server; only the final `result` goes back to Claude. |
 
-Result: **~480 tokens** of tool definitions instead of ~7,800 (**−94%**), and complex
-models built in a single step. The full API (90 functions + helpers) is documented in
+This reduces the tool definitions from about 7,800 to about 480 tokens (−94%) and allows
+multi-step modelling operations to be executed in a single call. The full API (90 functions + helpers) is documented in
 [`docs/API.md`](docs/API.md).
 
-> ⚠️ **Security note.** `btwin_exec` runs Python code written by Claude on your computer,
+> **Security note.** `btwin_exec` runs Python code written by Claude on your computer,
 > with your user's permissions (like any local MCP server). Claude Desktop asks for your
 > approval before each tool call: read the script if in doubt, and only work with files
 > you trust.
@@ -170,7 +172,7 @@ pip install "btwin-mcp @ https://github.com/angelomassafra/btwin_mcp/archive/ref
 btwin-mcp            # starts the server on stdio
 ```
 
-or simply download [`btwin_mcp.py`](btwin_mcp.py), `pip install pandas openpyxl networkx rdflib matplotlib plotly`
+or download [`btwin_mcp.py`](btwin_mcp.py), `pip install pandas openpyxl networkx rdflib matplotlib plotly`
 and point your client to `python /absolute/path/to/btwin_mcp.py`.
 </details>
 
@@ -221,8 +223,8 @@ dependency (plain JSON-RPC over stdio, protocol `2024-11-05`).
 | 2.0.0 | 36 | Point, Observation, PropertySet, Property, Scenario, Schema, Serialization |
 | 3.0.0 | 82 | Document, Equipment, KPISet/KPI, Graph, Plot — single file |
 | 4.0.0 | 109 | Hierarchy, graph query, JSON-LD ops, batch, CSV, analytics, adjacency |
-| 5.0.0 | **2** | Code-execution pattern — `btwin_exec` + `btwin_help`, 94% fewer tokens upfront |
-| 5.1.0 | 2 | Packaged for `uvx`/pip, one-click installers, default working folder, UTF-8 on Windows, protocol stream protected from stray output, `ping`, matplotlib ≥ 3.9 fix, synthetic examples |
+| 5.0.0 | 2 | Code-execution pattern — `btwin_exec` + `btwin_help`, 94% fewer tokens upfront |
+| 5.1.0 | 2 | Packaged for `uvx`/pip, installers, default working folder, UTF-8 on Windows, protocol stream protected from stray output, `ping`, matplotlib ≥ 3.9 fix, synthetic examples |
 
 ---
 
